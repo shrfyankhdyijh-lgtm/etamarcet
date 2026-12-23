@@ -1,0 +1,103 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}فروشگاه{% if active_category %} — {{ active_category.name }}{% endif %} | ایتا‌مارکت{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>ویترین محصولات کانال‌های ایتا</h1>
+    <p>محصول مورد علاقه‌ات را پیدا کن و برای خرید مستقیم به پست کانال فروشنده برو.</p>
+</section>
+
+<section class="filters">
+    <form class="search-form" method="get" action="{% url 'shop:catalog' %}" role="search">
+        <input
+            type="search"
+            name="q"
+            value="{{ query }}"
+            placeholder="جست‌وجوی محصول، توضیحات یا نام کانال..."
+            aria-label="جست‌وجو"
+        >
+        {% if active_category %}
+            <input type="hidden" name="category" value="{{ active_category.slug }}">
+        {% endif %}
+        {% if sort != 'newest' %}
+            <input type="hidden" name="sort" value="{{ sort }}">
+        {% endif %}
+        <button type="submit" class="btn btn-primary">جست‌وجو</button>
+    </form>
+
+    <div class="category-pills" role="navigation" aria-label="دسته‌بندی‌ها">
+        <a
+            class="pill {% if not active_category %}pill-active{% endif %}"
+            href="{% url 'shop:catalog' %}{% if query or sort != 'newest' %}?{% if query %}q={{ query|urlencode }}{% endif %}{% if query and sort != 'newest' %}&amp;{% endif %}{% if sort != 'newest' %}sort={{ sort }}{% endif %}{% endif %}"
+        >همه</a>
+        {% for category in categories %}
+            <a
+                class="pill {% if active_category and active_category.pk == category.pk %}pill-active{% endif %}"
+                href="{% url 'shop:catalog' %}?category={{ category.slug|urlencode }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}{% if sort != 'newest' %}&amp;sort={{ sort }}{% endif %}"
+            >
+                {% if category.icon %}<i class="{{ category.icon }}" aria-hidden="true"></i>{% endif %}
+                {{ category.name }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <form class="sort-form" method="get" action="{% url 'shop:catalog' %}">
+        {% if active_category %}
+            <input type="hidden" name="category" value="{{ active_category.slug }}">
+        {% endif %}
+        {% if query %}
+            <input type="hidden" name="q" value="{{ query }}">
+        {% endif %}
+        <label for="sort-select">مرتب‌سازی:</label>
+        <select id="sort-select" name="sort" onchange="this.form.submit()">
+            {% for key, label in sort_options %}
+                <option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <noscript><button type="submit" class="btn">اعمال</button></noscript>
+    </form>
+</section>
+
+{% if page_obj.object_list %}
+    <section class="product-grid" aria-label="محصولات">
+        {% for product in page_obj %}
+            <article class="product-card">
+                <a class="product-card-link" href="{% url 'shop:product_detail' product.pk %}">
+                    <div class="product-card-media">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.title }}" loading="lazy">
+                        {% else %}
+                            <span class="product-card-placeholder">بدون تصویر</span>
+                        {% endif %}
+                    </div>
+                    <div class="product-card-body">
+                        <span class="product-card-category">{{ product.category.name }}</span>
+                        <h2 class="product-card-title">{{ product.title }}</h2>
+                        <p class="product-card-price">{{ product.price_display }}</p>
+                        <p class="product-card-seller">{{ product.seller.channel_title }}</p>
+                    </div>
+                </a>
+            </article>
+        {% endfor %}
+    </section>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="صفحه‌بندی">
+            {% if page_obj.has_previous %}
+                <a class="page-link" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">صفحه قبل</a>
+            {% endif %}
+            <span class="page-status">صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a class="page-link" href="?{% if querystring %}{{ querystring }}&amp;{% endif %}page={{ page_obj.next_page_number }}">صفحه بعد</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% else %}
+    <section class="empty-state">
+        <h2>محصولی یافت نشد</h2>
+        <p>فیلترها را تغییر بده یا عبارت دیگری جست‌وجو کن.</p>
+        <a class="btn btn-primary" href="{% url 'shop:catalog' %}">مشاهده همه محصولات</a>
+    </section>
+{% endif %}
+{% endblock %}

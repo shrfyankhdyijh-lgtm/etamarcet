@@ -1,0 +1,84 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ product.title }} | ایتا‌مارکت{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="مسیر صفحه">
+    <a href="{% url 'shop:catalog' %}">فروشگاه</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'shop:catalog' %}?category={{ product.category.slug|urlencode }}">{{ product.category.name }}</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ product.title }}</span>
+</nav>
+
+<article class="product-detail">
+    <div class="product-detail-media">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.title }}">
+        {% else %}
+            <span class="product-detail-placeholder">بدون تصویر</span>
+        {% endif %}
+    </div>
+
+    <div class="product-detail-info">
+        <span class="product-card-category">{{ product.category.name }}</span>
+        <h1>{{ product.title }}</h1>
+        <p class="product-detail-price">{{ product.price_display }}</p>
+        <p class="product-detail-views">{{ product.views_count }} بازدید</p>
+
+        {% if product.description %}
+            <div class="product-detail-description">
+                {{ product.description|linebreaks }}
+            </div>
+        {% endif %}
+
+        <div class="seller-card">
+            <h2>فروشنده</h2>
+            <p class="seller-card-title">
+                {{ product.seller.channel_title }}
+                {% if product.seller.is_verified %}<span class="verified-badge">تأییدشده</span>{% endif %}
+            </p>
+            <p class="seller-card-meta">
+                مدیر کانال: {{ product.seller.admin_name }}
+                {% if product.seller.channel_username %}
+                    — <a href="https://eitaa.com/{{ product.seller.channel_username }}" target="_blank" rel="noopener">@{{ product.seller.channel_username }}</a>
+                {% endif %}
+            </p>
+        </div>
+
+        <a
+            class="btn btn-primary btn-eitaa"
+            href="{{ product.eitaa_post_link }}"
+            target="_blank"
+            rel="noopener"
+            data-eitaa-link="{{ product.eitaa_post_link }}"
+        >مشاهده پست در ایتا و خرید</a>
+    </div>
+</article>
+
+{% if related_products %}
+    <section class="related-section">
+        <h2>محصولات مشابه</h2>
+        <div class="product-grid">
+            {% for related in related_products %}
+                <article class="product-card">
+                    <a class="product-card-link" href="{% url 'shop:product_detail' related.pk %}">
+                        <div class="product-card-media">
+                            {% if related.image %}
+                                <img src="{{ related.image.url }}" alt="{{ related.title }}" loading="lazy">
+                            {% else %}
+                                <span class="product-card-placeholder">بدون تصویر</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-card-body">
+                            <h2 class="product-card-title">{{ related.title }}</h2>
+                            <p class="product-card-price">{{ related.price_display }}</p>
+                            <p class="product-card-seller">{{ related.seller.channel_title }}</p>
+                        </div>
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+{% endblock %}

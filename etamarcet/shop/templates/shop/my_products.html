@@ -1,0 +1,45 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}محصولات من | ایتا‌مارکت{% endblock %}
+
+{% block content %}
+<div id="seller-page" data-catalog-url="{% url 'shop:catalog' %}"></div>
+<h1>محصولات من</h1>
+<p><a class="btn btn-primary" href="{% url 'shop:add_product' %}">+ ثبت محصول جدید</a></p>
+
+{% if products %}
+    <div class="my-list">
+        {% for product in products %}
+            <article class="my-item">
+                <div>
+                    <h2>{{ product.title }}</h2>
+                    <p class="product-card-seller">
+                        {{ product.category.name }} — {{ product.price_display }} —
+                        {% if product.is_available %}موجود{% else %}ناموجود{% endif %}
+                    </p>
+                    <span class="status status-{{ product.approval_status }}">{{ product.get_approval_status_display }}</span>
+                </div>
+                <div class="my-item-actions">
+                    <form method="post" action="{% url 'shop:toggle_availability' product.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn">{% if product.is_available %}ناموجود کن{% else %}موجود کن{% endif %}</button>
+                    </form>
+                    <form method="post" action="{% url 'shop:delete_product' product.pk %}" onsubmit="return confirm('این محصول حذف شود؟');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">حذف</button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <section class="empty-state">
+        <h2>هنوز محصولی ثبت نکرده‌اید</h2>
+    </section>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% load static %}
+<script src="{% static 'shop/seller.js' %}"></script>
+{% endblock %}

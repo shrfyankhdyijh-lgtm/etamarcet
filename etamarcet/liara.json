@@ -1,0 +1,7 @@
+{
+  "app": "etamarcet-app",
+  "platform": "django",
+  "django": {
+    "pythonVersion": "3.12"
+  }
+}
